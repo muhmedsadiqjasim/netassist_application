@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 218" width="880" height="218" role="img" aria-label="NetAssist Local Diagnostic Pipeline: Ollama to CommandPolicy to Cisco SSHv2 to SQLite">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0D1117"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="accentBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1F6FEB"/>
+      <stop offset="50%" stop-color="#26A69A"/>
+      <stop offset="100%" stop-color="#3FB950"/>
+    </linearGradient>
+    <style>
+      .mono { font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, Menlo, monospace; }
+      .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+      .flow-fwd { stroke-dasharray: 6 6; animation: dashFwd 1.2s linear infinite; }
+      .flow-ret { stroke-dasharray: 4 8; animation: dashRet 1.8s linear infinite; }
+      .pulse-dot { animation: pulse 2s ease-in-out infinite; }
+      .blink { animation: blink 1.1s steps(2, start) infinite; }
+      @keyframes dashFwd { to { stroke-dashoffset: -24; } }
+      @keyframes dashRet { to { stroke-dashoffset: 24; } }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.35; }
+      }
+      @keyframes blink {
+        0%, 49% { opacity: 1; }
+        50%, 100% { opacity: 0; }
+      }
+    </style>
+  </defs>
+
+  <!-- Outer Terminal Card -->
+  <clipPath id="cardClip">
+    <rect x="1" y="1" width="878" height="216" rx="12"/>
+  </clipPath>
+  <rect x="1" y="1" width="878" height="216" rx="12" fill="url(#bgGrad)" stroke="#30363D" stroke-width="1.5"/>
+  <rect x="1" y="1" width="878" height="3.5" fill="url(#accentBar)" clip-path="url(#cardClip)"/>
+
+  <!-- Header Telemetry Bar -->
+  <circle cx="24" cy="24" r="4.5" fill="#3FB950" class="pulse-dot"/>
+  <text x="38" y="28" fill="#E6EDF3" font-size="11.5" font-weight="600" letter-spacing="1.2" class="mono">NETASSIST // LOCAL DIAGNOSTIC PIPELINE</text>
+  <text x="856" y="28" text-anchor="end" fill="#8B949E" font-size="10.5" class="mono">MAX 3 ROUNDS  |  DEFAULT-DENY  |  100% OFFLINE</text>
+  <line x1="16" y1="42" x2="864" y2="42" stroke="#21262D" stroke-width="1"/>
+
+  <!-- Animated Flow Connectors -->
+  <line x1="202" y1="100" x2="256" y2="100" stroke="#58A6FF" stroke-width="2" class="flow-fwd"/>
+  <polygon points="256,96 264,100 256,104" fill="#58A6FF"/>
+
+  <line x1="424" y1="100" x2="478" y2="100" stroke="#26A69A" stroke-width="2" class="flow-fwd"/>
+  <polygon points="478,96 486,100 478,104" fill="#26A69A"/>
+
+  <line x1="646" y1="100" x2="700" y2="100" stroke="#3FB950" stroke-width="2" class="flow-fwd"/>
+  <polygon points="700,96 708,100 700,104" fill="#3FB950"/>
+
+  <!-- Return feedback path (Cisco output -> Ollama) -->
+  <path d="M 566 144 L 566 158 L 115 158 L 115 148" fill="none" stroke="#388BFD" stroke-opacity="0.55" stroke-width="1.5" class="flow-ret"/>
+  <polygon points="111,150 115,142 119,150" fill="#58A6FF" fill-opacity="0.75"/>
+  <rect x="275" y="149" width="136" height="16" rx="4" fill="#0D1117"/>
+  <text x="343" y="160.5" text-anchor="middle" fill="#8B949E" font-size="9.5" class="mono">CLI output feedback</text>
+
+  <!-- Animated moving packet orbs -->
+  <circle r="3.2" fill="#79C0FF">
+    <animateMotion dur="1.4s" repeatCount="indefinite" path="M 202,100 L 258,100"/>
+  </circle>
+  <circle r="3.2" fill="#56D4C6">
+    <animateMotion dur="1.4s" begin="0.45s" repeatCount="indefinite" path="M 424,100 L 480,100"/>
+  </circle>
+  <circle r="3.2" fill="#7EE787">
+    <animateMotion dur="1.4s" begin="0.9s" repeatCount="indefinite" path="M 646,100 L 702,100"/>
+  </circle>
+
+  <!-- Node 1: Local Ollama LLM -->
+  <g transform="translate(28, 62)">
+    <rect width="174" height="80" rx="9" fill="#161B22" stroke="#1F6FEB" stroke-width="1.4"/>
+    <rect width="4" height="80" rx="2" fill="#58A6FF"/>
+    <text x="16" y="23" fill="#58A6FF" font-size="10" font-weight="700" letter-spacing="1" class="mono">01 // LOCAL LLM</text>
+    <text x="16" y="45" fill="#E6EDF3" font-size="14" font-weight="700" class="sans">Ollama REST API</text>
+    <text x="16" y="64" fill="#8B949E" font-size="10" class="mono">:11434/api/chat</text>
+  </g>
+
+  <!-- Node 2: CommandPolicy Gate -->
+  <g transform="translate(264, 62)">
+    <rect width="160" height="80" rx="9" fill="#161B22" stroke="#26A69A" stroke-width="1.4"/>
+    <rect width="4" height="80" rx="2" fill="#26A69A"/>
+    <text x="16" y="23" fill="#26A69A" font-size="10" font-weight="700" letter-spacing="1" class="mono">02 // POLICY GATE</text>
+    <text x="16" y="45" fill="#E6EDF3" font-size="14" font-weight="700" class="sans">CommandPolicy</text>
+    <text x="16" y="64" fill="#8B949E" font-size="10" class="mono">allowlist + anti-chain</text>
+  </g>
+
+  <!-- Node 3: Cisco IOS SSHv2 -->
+  <g transform="translate(486, 62)">
+    <rect width="160" height="80" rx="9" fill="#161B22" stroke="#3FB950" stroke-width="1.4"/>
+    <rect width="4" height="80" rx="2" fill="#3FB950"/>
+    <text x="16" y="23" fill="#3FB950" font-size="10" font-weight="700" letter-spacing="1" class="mono">03 // ROUTER CLI</text>
+    <text x="16" y="45" fill="#E6EDF3" font-size="14" font-weight="700" class="sans">Cisco SSHv2</text>
+    <text x="16" y="64" fill="#8B949E" font-size="10" class="mono">dartssh2 // TCP :22</text>
+  </g>
+
+  <!-- Node 4: SQLite Audit -->
+  <g transform="translate(708, 62)">
+    <rect width="146" height="80" rx="9" fill="#161B22" stroke="#30363D" stroke-width="1.4"/>
+    <rect width="4" height="80" rx="2" fill="#79C0FF"/>
+    <text x="16" y="23" fill="#79C0FF" font-size="10" font-weight="700" letter-spacing="1" class="mono">04 // STORAGE</text>
+    <text x="16" y="45" fill="#E6EDF3" font-size="14" font-weight="700" class="sans">SQLite Audit</text>
+    <text x="16" y="64" fill="#8B949E" font-size="10" class="mono">3 tables // FFI</text>
+  </g>
+
+  <!-- Bottom Live Console Strip -->
+  <rect x="20" y="175" width="840" height="29" rx="6" fill="#090D12" stroke="#21262D" stroke-width="1"/>
+  <text x="34" y="193.5" font-size="11" class="mono" xml:space="preserve"><tspan fill="#58A6FF" font-weight="700">netassist&gt;</tspan> <tspan fill="#E6EDF3">RUN HQ-R1: show ip interface brief</tspan>  <tspan fill="#3FB950" font-weight="700">[ALLOWED]</tspan>  <tspan fill="#7EE787">Ethernet0/1 10.10.99.1 admin down</tspan> <tspan fill="#7EE787" class="blink">_</tspan></text>
+</svg>

@@ -1,0 +1,140 @@
+!
+! PNETLab Setup Nodes Startup-Config: HQ-DSW1 (Node ID: 8)
+! Management SSH Loopback0: 10.255.255.2 (IPv6: 2001:DB8:10:FFFF::2)
+!
+version 15.2
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+service compress-config
+!
+hostname HQ-DSW1
+!
+boot-start-marker
+boot-end-marker
+!
+username admin privilege 15 secret 5 $1$wXnV$MnTGeZg7o96GIrCMsXcQW.
+username support secret 5 $1$AEuD$1T39CGFRcNKb8LzCdZqjy0
+no aaa new-model
+!
+no ip domain-lookup
+ip domain-name coie.local
+ip routing
+ip cef
+ipv6 unicast-routing
+ipv6 cef
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+vlan 10
+ name HQ-STAFF-DATA
+!
+interface Loopback0
+ no shutdown
+ description Management SSH & OSPFv3 Router-ID
+ ip address 10.255.255.2 255.255.255.255
+ ipv6 address 2001:DB8:10:FFFF::2/128
+ ospfv3 1 ipv6 area 0
+ ospfv3 1 ipv4 area 0
+!
+interface Ethernet0/0
+ no shutdown
+ description Transit Link to HQ-R1 (e0/1)
+ no switchport
+ ip address 10.10.99.2 255.255.255.0
+ duplex full
+ ipv6 address 2001:DB8:10:99::2/64
+ ospfv3 1 ipv6 area 0
+ ospfv3 1 ipv4 area 0
+!
+interface Ethernet0/1
+ no shutdown
+ description Access Port to HQ-PC1 (e0)
+ switchport access vlan 10
+ switchport mode access
+ duplex full
+ spanning-tree portfast edge
+!
+interface Ethernet0/2
+ no shutdown
+ description Access Port to HQ-PC2 (e0)
+ switchport access vlan 10
+ switchport mode access
+ duplex full
+ spanning-tree portfast edge
+!
+interface Ethernet0/3
+ duplex full
+ shutdown
+!
+interface Vlan10
+ no shutdown
+ description SVI for Staff Workstations (HQ-PC1 & HQ-PC2)
+ ip address 10.10.10.254 255.255.255.0
+ ip helper-address 192.168.50.10
+ ipv6 address 2001:DB8:10:10::254/64
+ ospfv3 1 ipv6 area 0
+ ospfv3 1 ipv4 area 0
+!
+router ospfv3 1
+ router-id 10.255.255.2
+ !
+ address-family ipv4 unicast
+  passive-interface Vlan10
+ exit-address-family
+ !
+ address-family ipv6 unicast
+  passive-interface Vlan10
+ exit-address-family
+!
+ip forward-protocol nd
+!
+ip http server
+ip http secure-server
+!
+ip route 0.0.0.0 0.0.0.0 10.10.99.1
+ip route 10.20.30.0 255.255.255.0 10.10.99.1
+ip ssh time-out 60
+ip ssh version 2
+ip ssh server algorithm encryption aes128-ctr aes192-ctr aes256-ctr
+ip ssh client algorithm encryption aes128-ctr aes192-ctr aes256-ctr
+!
+logging host 192.168.50.10
+ipv6 route ::/0 2001:DB8:10:99::1
+!
+control-plane
+!
+banner motd ^C
+==================================================================
+  HQ-DSW1: Campus Core & Distribution Switch
+  Management SSH Loopback0: 10.255.255.2
+  Layer 3 SVIs & OSPFv3 Backbone
+  Authorized Administrative Access Only. All Sessions Logged.
+==================================================================
+^C
+!
+line con 0
+ exec-timeout 15 0
+ logging synchronous
+ login local
+line aux 0
+line vty 0 4
+ exec-timeout 15 0
+ logging synchronous
+ login local
+ transport input ssh
+!
+ntp server 2001:DB8:50::10
+ntp server 192.168.50.10
+!
+event manager applet AUTO-SSH-KEY
+ event syslog pattern "SYS-5-RESTART"
+ action 1.0 cli command "enable"
+ action 2.0 cli command "configure terminal"
+ action 3.0 cli command "crypto key generate rsa general-keys modulus 2048"
+ action 4.0 cli command "no event manager applet AUTO-SSH-KEY"
+ action 5.0 cli command "end"
+ action 6.0 cli command "write memory"
+!
+end

@@ -1,0 +1,37 @@
+name: netassist_application
+description: "NetAssist - Flutter network troubleshooting assistant (SQLite + REST API + SSH)."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  http: ^1.2.2
+  dartssh2: ^4.3.0
+  sqflite_common_ffi: ^2.4.7
+  path: ^1.9.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  icons_launcher: ^3.1.0
+
+icons_launcher:
+  image_path: "icons/netassist_logo_light.png"
+  platforms:
+    windows:
+      enable: true
+    macos:
+      enable: true
+    linux:
+      enable: true
+
+flutter:
+  uses-material-design: true
+  assets:
+    - icons/

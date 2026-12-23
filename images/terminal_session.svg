@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 304" width="880" height="304" role="img" aria-label="Simulated NetAssist Diagnose Loop Terminal Transcript">
+  <defs>
+    <style>
+      .mono { font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, Menlo, monospace; }
+      .blink { animation: blink 1.05s steps(2, start) infinite; }
+      .pulse { animation: pulse 2.2s ease-in-out infinite; }
+      @keyframes blink {
+        0%, 49% { opacity: 1; }
+        50%, 100% { opacity: 0; }
+      }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+      }
+    </style>
+  </defs>
+
+  <!-- Terminal Window Frame -->
+  <rect x="1" y="1" width="878" height="302" rx="11" fill="#0D1117" stroke="#30363D" stroke-width="1.5"/>
+
+  <!-- Window Title Bar -->
+  <path d="M 12 1 H 868 Q 879 1 879 12 V 35 H 1 V 12 Q 1 1 12 1 Z" fill="#161B22"/>
+  <line x1="1" y1="35" x2="879" y2="35" stroke="#30363D" stroke-width="1"/>
+  <circle cx="22" cy="18" r="5" fill="#F85149" fill-opacity="0.85"/>
+  <circle cx="38" cy="18" r="5" fill="#D29922" fill-opacity="0.85"/>
+  <circle cx="54" cy="18" r="5" fill="#3FB950" fill-opacity="0.85"/>
+  <text x="440" y="22" text-anchor="middle" fill="#8B949E" font-size="11" class="mono">netassist-diagnose  —  HQ-R1 (10.255.255.1)  |  model: qwen3:latest</text>
+  <circle cx="856" cy="18" r="4" fill="#3FB950" class="pulse"/>
+
+  <!-- Prompt -->
+  <text x="24" y="64" font-size="12" class="mono" xml:space="preserve"><tspan fill="#58A6FF" font-weight="700">student@lab:~$</tspan> <tspan fill="#E6EDF3">Why can't HQ-R1 ping HQ-DSW1 (10.255.255.2)?</tspan></text>
+
+  <!-- Round 1 -->
+  <text x="24" y="92" font-size="11.5" class="mono" xml:space="preserve"><tspan fill="#8B949E">[round 1/3]</tspan> <tspan fill="#79C0FF">Ollama &gt;</tspan> <tspan fill="#E6EDF3">RUN HQ-R1: show ip interface brief</tspan></text>
+
+  <!-- Policy Pass Badge -->
+  <rect x="42" y="102" width="84" height="19" rx="4" fill="#12261E" stroke="#2EA043" stroke-width="1"/>
+  <text x="84" y="115" text-anchor="middle" fill="#3FB950" font-size="10.5" font-weight="700" class="mono">ALLOWED</text>
+  <text x="138" y="115" fill="#8B949E" font-size="11" class="mono">CommandPolicy.check() -&gt; Starts with "show" | SSHv2 10.255.255.1:22</text>
+
+  <!-- Router Output Box -->
+  <rect x="42" y="128" width="812" height="44" rx="6" fill="#090D12" stroke="#21262D" stroke-width="1"/>
+  <text x="56" y="145" fill="#8B949E" font-size="11" class="mono" xml:space="preserve">Interface    IP-Address     OK? Method Status                 Protocol</text>
+  <text x="56" y="162" font-size="11" class="mono" xml:space="preserve"><tspan fill="#7EE787">Ethernet0/1  10.10.99.1     YES NVRAM  </tspan><tspan fill="#F85149" font-weight="700">administratively down  down</tspan></text>
+
+  <!-- Guardrail Demonstration -->
+  <text x="24" y="196" font-size="11.5" class="mono" xml:space="preserve"><tspan fill="#8B949E">[guardrail]</tspan> <tspan fill="#D29922">Check  &gt;</tspan> <tspan fill="#E6EDF3">RUN HQ-R1: show version; reload</tspan></text>
+
+  <rect x="42" y="206" width="84" height="19" rx="4" fill="#2A1215" stroke="#F85149" stroke-width="1"/>
+  <text x="84" y="219" text-anchor="middle" fill="#F85149" font-size="10.5" font-weight="700" class="mono">DENIED</text>
+  <text x="138" y="219" fill="#FFA198" font-size="11" class="mono">Command chaining (; &amp;) is not allowed  // never sent to router, logged to SQLite</text>
+
+  <!-- Final Answer -->
+  <line x1="24" y1="239" x2="856" y2="239" stroke="#21262D" stroke-width="1"/>
+  <text x="24" y="261" font-size="11.5" class="mono" xml:space="preserve"><tspan fill="#26A69A" font-weight="700">[diagnosis]</tspan>  <tspan fill="#E6EDF3">HQ-R1 Ethernet0/1 (transit link to HQ-DSW1 e0/0) is administratively down.</tspan></text>
+  <text x="24" y="283" font-size="11.5" class="mono" xml:space="preserve"><tspan fill="#3FB950" font-weight="700">[manual fix]</tspan> <tspan fill="#7EE787">HQ-R1(config)# interface Ethernet0/1 &amp;&amp; no shutdown</tspan> <tspan fill="#7EE787" class="blink">_</tspan></text>
+</svg>

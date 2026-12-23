@@ -1,0 +1,175 @@
+!
+! PNETLab Setup Nodes Startup-Config: ISP-R1 (Node ID: 4)
+! Management SSH Loopback1: 10.255.255.3 (Loopback0: 203.0.113.1 / 2001:4860::8888)
+!
+version 15.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname ISP-R1
+!
+boot-start-marker
+boot-end-marker
+!
+aqm-register-fnf
+!
+no aaa new-model
+mmi polling-interval 60
+no mmi auto-configure
+no mmi pvc
+mmi snmp-timeout 180
+!
+no ip domain lookup
+ip domain name isp.net
+ip cef
+ipv6 unicast-routing
+ipv6 cef
+!
+multilink bundle-name authenticated
+!
+username admin privilege 15 secret 5 $1$7xVf$B6gpqmifqAwX0iV/BDeTL.
+username support secret 5 $1$.8O6$c/C1TClM/F9XSoPt1f3az0
+!
+redundancy
+!
+ip ssh time-out 60
+ip ssh version 2
+!
+interface Loopback0
+ no shutdown
+ description ISP Router-ID (IPv4) & Simulated IPv6 Internet Host
+ ip address 203.0.113.1 255.255.255.255
+ ipv6 address 2001:4860::8888/128
+!
+interface Loopback1
+ no shutdown
+ description Management SSH Loopback
+ ip address 10.255.255.3 255.255.255.255
+ ipv6 address 2001:DB8:FFFF:FFFF::3/128
+!
+interface Ethernet0/0
+ no shutdown
+ description Real Internet via VMware NAT (10.20.30.0/24)
+ ip address 10.20.30.102 255.255.255.0
+ ip nat outside
+ ip virtual-reassembly in
+!
+interface Ethernet0/1
+ no shutdown
+ description WAN Link to Branch 1 (BR1-R1 e0/0)
+ ip address 198.51.100.1 255.255.255.252
+ ip nat inside
+ ip virtual-reassembly in
+ ipv6 address 2001:DB8:FFFF:2::1/64
+!
+interface Ethernet0/2
+ no shutdown
+ description WAN Link to Branch 2 (BR2-R1 e0/0)
+ ip address 198.51.100.5 255.255.255.252
+ ip nat inside
+ ip virtual-reassembly in
+ ipv6 address 2001:DB8:FFFF:3::1/64
+!
+interface Ethernet0/3
+ no shutdown
+ description WAN Link to Campus HQ (HQ-R1 e0/0) [OUT]
+ ip address 198.51.100.9 255.255.255.252
+ ip nat inside
+ ip virtual-reassembly in
+ ipv6 address 2001:DB8:FFFF:1::1/64
+!
+router bgp 65000
+ bgp router-id 203.0.113.1
+ bgp log-neighbor-changes
+ no bgp default ipv4-unicast
+ neighbor 2001:DB8:FFFF:1::2 remote-as 65100
+ neighbor 2001:DB8:FFFF:1::2 description Peering with HQ-R1 (IPv6)
+ neighbor 2001:DB8:FFFF:2::2 remote-as 65200
+ neighbor 2001:DB8:FFFF:2::2 description Peering with BR1-R1 (IPv6)
+ neighbor 2001:DB8:FFFF:3::2 remote-as 65300
+ neighbor 2001:DB8:FFFF:3::2 description Peering with BR2-R1 (IPv6)
+ neighbor 198.51.100.2 remote-as 65200
+ neighbor 198.51.100.2 description Peering with BR1-R1
+ neighbor 198.51.100.6 remote-as 65300
+ neighbor 198.51.100.6 description Peering with BR2-R1
+ neighbor 198.51.100.10 remote-as 65100
+ neighbor 198.51.100.10 description Peering with HQ-R1
+ !
+ address-family ipv4
+  network 10.255.255.3 mask 255.255.255.255
+  network 198.51.100.0 mask 255.255.255.252
+  network 198.51.100.4 mask 255.255.255.252
+  network 198.51.100.8 mask 255.255.255.252
+  network 203.0.113.1 mask 255.255.255.255
+  neighbor 198.51.100.2 activate
+  neighbor 198.51.100.6 activate
+  neighbor 198.51.100.10 activate
+  neighbor 198.51.100.10 default-originate
+ exit-address-family
+ !
+ address-family ipv6
+  network 2001:4860::8888/128
+  neighbor 2001:DB8:FFFF:1::2 activate
+  neighbor 2001:DB8:FFFF:1::2 default-originate
+  neighbor 2001:DB8:FFFF:2::2 activate
+  neighbor 2001:DB8:FFFF:2::2 default-originate
+  neighbor 2001:DB8:FFFF:3::2 activate
+  neighbor 2001:DB8:FFFF:3::2 default-originate
+ exit-address-family
+!
+ip forward-protocol nd
+!
+no ip http server
+no ip http secure-server
+ip nat inside source list ISP-NAT-ACL interface Ethernet0/0 overload
+ip route 0.0.0.0 0.0.0.0 10.20.30.2
+ip route 10.255.255.1 255.255.255.255 198.51.100.10
+ip route 10.255.255.2 255.255.255.255 198.51.100.10
+ip route 10.255.255.4 255.255.255.255 198.51.100.2
+ip route 10.255.255.5 255.255.255.255 198.51.100.6
+!
+ip access-list extended ISP-NAT-ACL
+ deny   ip any host 10.20.30.1
+ deny   ip any 10.20.30.0 0.0.0.255
+ permit ip 198.51.100.0 0.0.0.255 any
+ permit ip 203.0.113.0 0.0.0.255 any
+ permit ip 10.0.0.0 0.255.255.255 any
+ permit ip 192.168.50.0 0.0.0.255 any
+ permit ip 172.20.0.0 0.0.255.255 any
+!
+control-plane
+!
+banner motd ^C
+==================================================================
+  ISP-R1: Tier-1 WAN Transit Provider (AS 65000)
+  Management SSH Loopback1: 10.255.255.3 | Loopback0: 203.0.113.1
+  BGP Provider Edge & Internet Gateway (VMware NAT Uplink)
+  Authorized Carrier Operations Only.
+==================================================================
+^C
+!
+line con 0
+ exec-timeout 15 0
+ logging synchronous
+ login local
+line aux 0
+line vty 0 4
+ exec-timeout 15 0
+ logging synchronous
+ login local
+ transport input ssh
+!
+pnp profile pnp_profile
+ transport http host pnpserver.localdomain port 80 source Ethernet0/0
+!
+event manager applet AUTO-SSH-KEY
+ event syslog pattern "SYS-5-RESTART"
+ action 1.0 cli command "enable"
+ action 2.0 cli command "configure terminal"
+ action 3.0 cli command "crypto key generate rsa general-keys modulus 2048"
+ action 4.0 cli command "no event manager applet AUTO-SSH-KEY"
+ action 5.0 cli command "end"
+ action 6.0 cli command "write memory"
+!
+end
